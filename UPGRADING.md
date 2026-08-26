@@ -4,6 +4,41 @@
 
 ---
 
+## v0.14 → v0.14.1 升级指南
+
+### 摘要
+
+**无 Breaking Change。** 只有一个 Bug Fix：补齐四个 Settings 类缺失的默认值迁移。
+
+### Fixed（非 Breaking）
+
+- **`GeneralSettings`/`SecuritySettings`/`LogSettings`/`UploadSettings` 缺失默认值**：
+  纯下游项目（未沿用旧宿主自带的 settings 初始化迁移）首次 `save()` 这四个类
+  任意一个都会抛 `MissingSettings`。新增迁移
+  `2026_08_14_000001_add_missing_settings_defaults.php` 补齐全部 12 个字段，
+  逐项 `SettingsMigrator::exists()` 守卫，与已经跑过等价初始化的项目共存不冲突。
+
+### 操作
+
+```bash
+composer update filamentboot/filamentboot
+php artisan migrate
+```
+
+不需要发布任何新 tag、不需要改代码。
+
+### composer 约束建议
+
+```json
+{
+    "require": {
+        "filamentboot/filamentboot": "^0.14.1"
+    }
+}
+```
+
+---
+
 ## v0.13 → v0.14 升级指南
 
 ### 摘要

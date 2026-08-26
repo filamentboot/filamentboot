@@ -5,6 +5,27 @@
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-08-26
+
+### Fixed
+
+- **`GeneralSettings`/`SecuritySettings`/`LogSettings`/`UploadSettings` 四个 Settings
+  类缺失默认值迁移**：此前只有宿主自己的
+  `database/settings/2026_06_03_000001_create_initial_settings.php` 供给这些默认值，
+  单独 `composer require filamentboot/filamentboot` 装出的下游项目里，这 4 个类任意
+  一个首次 `save()` 都会因缺失属性抛 `MissingSettings`。新增
+  `database/migrations/2026_08_14_000001_add_missing_settings_defaults.php` 补齐全部
+  12 个缺失字段，用 `SettingsMigrator::exists()` 逐项守卫再 `add()`，与宿主已跑过的
+  迁移可以共存
+
+### Changed（内部，不影响下游使用）
+
+- 包自己的测试套件（Unit/Feature，含 Auth/Plugins/Settings 等全部分组）随十期测试
+  基建搬迁进包，`phpunit.xml.dist` 数据库固定 MySQL（与生产同引擎）；
+  `require-dev` 新增 `pestphp/pest` / `pestphp/pest-plugin-laravel`，
+  `composer.json` 的 `scripts.test` 由 PHPUnit 经典语法改为 Pest；CI 的
+  `services.mysql` 服务化配置随之调整
+
 ## [0.14.0] - 2026-08-13
 
 > 九期·完善包批次 2 的成果，随 monorepo 同一个 tag 与其余 6 个包一起发布。
@@ -227,7 +248,9 @@
 
 ---
 
-[Unreleased]: https://github.com/filamentboot/filamentboot/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/filamentboot/filamentboot/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/filamentboot/filamentboot/compare/v0.14.0...v0.14.1
+[0.14.0]: https://github.com/filamentboot/filamentboot/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/filamentboot/filamentboot/compare/v0.5.3...v0.13.0
 [0.5.3]: https://github.com/filamentboot/filamentboot/compare/v0.5.0...v0.5.3
 [0.5.0]: https://github.com/filamentboot/filamentboot/compare/v0.4.1...v0.5.0

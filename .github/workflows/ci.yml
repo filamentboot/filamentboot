@@ -16,6 +16,30 @@ jobs:
       matrix:
         php: ['8.3', '8.4']
 
+    # 十期批次 9：数据库固定 MySQL，与生产同引擎，与 tests/TestCase.php 的
+    # getEnvironmentSetUp() 假设一致（该方法只认 mysql 连接，不会回退 sqlite）。
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: false
+          MYSQL_ROOT_PASSWORD: 123456
+          MYSQL_DATABASE: filamentboot_pkg_test_foundation
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: filamentboot_pkg_test_foundation
+      DB_USERNAME: root
+      DB_PASSWORD: 123456
+
     steps:
       - name: Checkout 代码
         uses: actions/checkout@v4
@@ -24,7 +48,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_sqlite, mbstring, bcmath
+          extensions: pdo_mysql, mbstring, bcmath
           coverage: none
 
       - name: 安装依赖

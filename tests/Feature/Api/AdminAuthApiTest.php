@@ -20,9 +20,13 @@ use Spatie\Permission\PermissionServiceProvider;
  * 覆盖 /api/v1/admin/{login,me,logout} 三个端点：
  * 账号/邮箱登录取 token、密码错误、账号禁用、参数缺失、Bearer token 鉴权、登出后 token 失效。
  *
- * 数据库连接直接沿用根 phpunit.xml 注入的 MySQL 测试库环境变量
- * （本机无 pdo_sqlite 扩展），迁移由 FilamentbootServiceProvider::boot()
- * 的 loadMigrationsFrom 自动注册，无需在测试里重复声明。
+ * 十期批次 7 订正：数据库连接不再假设"沿用根 phpunit.xml 注入的环境变量"——
+ * 本文件所属的 FoundationPackageFeature 测试套件通过 phpunit.packages.xml
+ * 调用，该文件不注入 DB_* 环境变量（各包自行决定连接参数，理由见该文件
+ * 类注释），因此显式在 {@see getEnvironmentSetUp()} 里写死 MySQL 连接
+ * （本机无 pdo_sqlite 扩展，Testbench 默认会回退到 sqlite :memory:）。
+ * 迁移仍由 FilamentbootServiceProvider::boot() 的 loadMigrationsFrom
+ * 自动注册，无需在测试里重复声明。
  *
  * Testbench 默认 skeleton 没有真实 vendor 目录（未走 workbench 符号链接），
  * Laravel 包自动发现在此环境下失效，因此必须显式注册 Permission /
@@ -45,6 +49,22 @@ class AdminAuthApiTest extends TestCase
             LaravelSettingsServiceProvider::class,
             SanctumServiceProvider::class,
         ];
+    }
+
+    protected function getEnvironmentSetUp($app): void
+    {
+        $app['config']->set('database.default', 'mysql');
+        $app['config']->set('database.connections.mysql', [
+            'driver'    => 'mysql',
+            'host'      => env('DB_HOST', '127.0.0.1'),
+            'port'      => env('DB_PORT', '3380'),
+            'database'  => env('DB_DATABASE', 'filamentboot_pkg_test_foundation'),
+            'username'  => env('DB_USERNAME', 'root'),
+            'password'  => env('DB_PASSWORD', '123456'),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
+        ]);
     }
 
     /**

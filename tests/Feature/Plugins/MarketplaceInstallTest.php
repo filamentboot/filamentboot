@@ -93,6 +93,10 @@ class MarketplaceInstallTest extends TestCase
 
     protected function getEnvironmentSetUp($app): void
     {
+        // Livewire::test(MarketplacePage::class) 渲染时会用到加密（Blade 编译
+        // 缓存/session 相关），phpunit.packages.xml 不注入 APP_KEY，需显式生成
+        $app['config']->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
+
         // 注册 admin guard（与生产配置一致），使 Auth::guard('admin') 可用
         $app['config']->set('auth.guards.admin', [
             'driver'   => 'session',
@@ -101,6 +105,23 @@ class MarketplaceInstallTest extends TestCase
         $app['config']->set('auth.providers.admin_users', [
             'driver' => 'eloquent',
             'model'  => AdminUser::class,
+        ]);
+
+        // 十期批次 7：本文件所属的 FoundationPackageFeature 测试套件通过
+        // phpunit.packages.xml 调用，该文件不注入 DB_* 环境变量，因此显式
+        // 写死 MySQL 连接（本机无 pdo_sqlite 扩展，Testbench 默认会回退到
+        // sqlite :memory:）
+        $app['config']->set('database.default', 'mysql');
+        $app['config']->set('database.connections.mysql', [
+            'driver'    => 'mysql',
+            'host'      => env('DB_HOST', '127.0.0.1'),
+            'port'      => env('DB_PORT', '3380'),
+            'database'  => env('DB_DATABASE', 'filamentboot_pkg_test_foundation'),
+            'username'  => env('DB_USERNAME', 'root'),
+            'password'  => env('DB_PASSWORD', '123456'),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
         ]);
     }
 

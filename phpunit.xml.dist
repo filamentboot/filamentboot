@@ -8,4 +8,20 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <php>
+        <!--
+            十期批次 7：数据库固定 MySQL，与生产同引擎。真正的连接参数由
+            Tests\TestCase::getEnvironmentSetUp() 显式写死（默认落
+            filamentboot_pkg_test_foundation，与 site 包的
+            filamentboot_pkg_test、宿主 filamentboot_web_test 分开），不依赖
+            这里的 <env> 注入——理由同 packages/filamentboot-site/phpunit.xml.dist。
+        -->
+        <env name="APP_ENV" value="testing"/>
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="3380"/>
+        <env name="DB_DATABASE" value="filamentboot_pkg_test_foundation"/>
+        <env name="DB_USERNAME" value="root"/>
+        <env name="DB_PASSWORD" value="123456"/>
+    </php>
 </phpunit>

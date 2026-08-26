@@ -257,6 +257,29 @@ filamentboot 提供开箱即用的插件市场（后台"插件市场"Tab），�
 
 ---
 
+## 贡献者：本地跑测试
+
+**独立克隆本仓库**（`https://github.com/filamentboot/filamentboot`）时，`composer test` 按声明的脚本走：
+
+```bash
+composer install
+composer test          # vendor/bin/pest -c phpunit.xml.dist，需本机 MySQL 已建好 filamentboot_pkg_test_foundation 库
+composer phpstan        # larastan，level 6
+composer pint:test      # 代码风格检查（--test 只报告不改写）
+```
+
+**在 `filamentboot-web` monorepo 里开发**（本包与 `filamentboot-site` 的唯一开发地）时，包目录没有自己的 `vendor/`（通过宿主 path repository 符号链接共用宿主依赖），要从宿主根目录调用：
+
+```bash
+PAO_DISABLE=1 ./vendor/bin/pest -c phpunit.packages.xml \
+  --test-directory=packages/filamentboot/tests \
+  --testsuite=FoundationPackageUnit,FoundationPackageFeature
+
+# 或直接：composer test:packages（宿主 composer.json 已注册，同时跑本包与 filamentboot-site）
+```
+
+两种方式都需要本机 MySQL 可连接（`DB_HOST`/`DB_PORT`/`DB_DATABASE`/`DB_USERNAME`/`DB_PASSWORD` 环境变量覆盖默认值，见 `phpunit.xml.dist`）——`RefreshDatabase` 走事务，不需要单独建表结构，但库本身要先存在。
+
 ## 许可证
 
 MIT License © [Filamentboot](https://github.com/filamentboot/filamentboot)

@@ -68,6 +68,28 @@ class PluginPanelRegistrationTest extends TestCase
         ];
     }
 
+    /**
+     * 十期批次 7：本文件所属的 FoundationPackageFeature 测试套件通过
+     * phpunit.packages.xml 调用，该文件不注入 DB_* 环境变量，因此显式
+     * 写死 MySQL 连接（本机无 pdo_sqlite 扩展，Testbench 默认会回退到
+     * sqlite :memory:）
+     */
+    protected function getEnvironmentSetUp($app): void
+    {
+        $app['config']->set('database.default', 'mysql');
+        $app['config']->set('database.connections.mysql', [
+            'driver'    => 'mysql',
+            'host'      => env('DB_HOST', '127.0.0.1'),
+            'port'      => env('DB_PORT', '3380'),
+            'database'  => env('DB_DATABASE', 'filamentboot_pkg_test_foundation'),
+            'username'  => env('DB_USERNAME', 'root'),
+            'password'  => env('DB_PASSWORD', '123456'),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
+        ]);
+    }
+
     protected function tearDown(): void
     {
         Mockery::close();

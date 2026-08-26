@@ -21,9 +21,12 @@ use Spatie\Permission\PermissionServiceProvider;
  * 注意：失败路径使用 partialMock 拦截内部步骤抛异常，不使用 Artisan::fake，
  * 确保失败路径的 init_log 非空断言真正覆盖日志写入逻辑（Plan 02 WARNING）
  *
- * 数据库连接直接沿用根 phpunit.xml 注入的 MySQL 测试库环境变量
- * （本机无 pdo_sqlite 扩展），迁移由 FilamentbootServiceProvider::boot()
- * 的 loadMigrationsFrom 自动注册，无需在测试里重复声明。
+ * 十期批次 7 订正：数据库连接不再假设"沿用根 phpunit.xml 注入的环境变量"——
+ * 本文件所属的 FoundationPackageFeature 测试套件通过 phpunit.packages.xml
+ * 调用，该文件不注入 DB_* 环境变量，因此显式在 {@see getEnvironmentSetUp()}
+ * 里写死 MySQL 连接（本机无 pdo_sqlite 扩展，Testbench 默认会回退到
+ * sqlite :memory:）。迁移仍由 FilamentbootServiceProvider::boot() 的
+ * loadMigrationsFrom 自动注册，无需在测试里重复声明。
  *
  * Testbench 默认 skeleton 没有真实 vendor 目录（未走 workbench 符号链接），
  * Laravel 包自动发现在此环境下失效：migrate:fresh 会跑到本包
@@ -46,6 +49,22 @@ class PluginManagerInitializeTest extends TestCase
             ActivitylogServiceProvider::class,
             LaravelSettingsServiceProvider::class,
         ];
+    }
+
+    protected function getEnvironmentSetUp($app): void
+    {
+        $app['config']->set('database.default', 'mysql');
+        $app['config']->set('database.connections.mysql', [
+            'driver'    => 'mysql',
+            'host'      => env('DB_HOST', '127.0.0.1'),
+            'port'      => env('DB_PORT', '3380'),
+            'database'  => env('DB_DATABASE', 'filamentboot_pkg_test_foundation'),
+            'username'  => env('DB_USERNAME', 'root'),
+            'password'  => env('DB_PASSWORD', '123456'),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
+        ]);
     }
 
     protected function tearDown(): void
